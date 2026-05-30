@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Music Player | CodeAlpha</title>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Music Player Card */
+        .player-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            padding: 30px;
+            border-radius: 24px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+            width: 100%;
+            max-width: 380px;
+            text-align: center;
+        }
+
+        /* Album Art Disc (Animation ready) */
+        .album-art {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            margin: 0 auto 25px;
+            background: linear-gradient(45deg, #38bdf8, #818cf8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 8px 20px rgba(56, 189, 248, 0.2);
+            position: relative;
+            overflow: hidden;
+            border: 4px solid #334155;
+        }
+
+        /* Vinyl Record effect center circle */
+        .album-art::after {
+            content: '';
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background-color: #0f172a;
+            border-radius: 50%;
+            border: 2px solid #1e293b;
+        }
+
+        /* Song Details */
+        .song-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #f8fafc;
+        }
+
+        .artist-name {
+            font-size: 0.95rem;
+            color: #94a3b8;
+            margin-bottom: 30px;
+        }
+
+        /* Progress Bar Slider */
+        .progress-container {
+            margin-bottom: 20px;
+        }
+
+        .slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #334155;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #38bdf8;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .slider::-webkit-slider-thumb:hover {
+            transform: scale(1.3);
+        }
+
+        .time-stamps {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: #64748b;
+            margin-top: 8px;
+        }
+
+        /* Controls Layout */
+        .controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        .control-btn {
+            background: none;
+            border: none;
+            color: #cbd5e1;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.2s, transform 0.2s;
+        }
+
+        .control-btn:hover {
+            color: #38bdf8;
+            transform: scale(1.05);
+        }
+
+        .play-btn {
+            background: #38bdf8;
+            color: #0f172a;
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 12px rgba(56, 189, 248, 0.3);
+        }
+
+        .play-btn:hover {
+            color: #0f172a;
+            background: #7dd3fc;
+            transform: scale(1.1);
+        }
+
+        /* Volume Control */
+        .volume-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        .volume-slider {
+            width: 80px;
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="audioPlayer" src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"></audio>
+
+    <div class="player-card">
+        <div class="album-art" id="albumArt"></div>
+
+        <div class="song-title" id="trackTitle">SoundHelix Track 1</div>
+        <div class="artist-name">CodeAlpha Music Stream</div>
+
+        <div class="progress-container">
+            <input type="range" id="progressSlider" class="slider" min="0" value="0" step="1">
+            <div class="time-stamps">
+                <span id="currentTime">0:00</span>
+                <span id="totalDuration">0:00</span>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="control-btn" id="prevBtn">&#10094;&#10094;</button>
+            <button class="control-btn play-btn" id="playBtn">&#9654;</button>
+            <button class="control-btn" id="nextBtn">&#10095;&#10095;</button>
+        </div>
+
+        <div class="volume-container">
+            <span>🔊</span>
+            <input type="range" id="volumeSlider" class="slider volume-slider" min="0" max="1" step="0.05" value="0.7">
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const audio = document.getElementById('audioPlayer');
+            const playBtn = document.getElementById('playBtn');
+            const progressSlider = document.getElementById('progressSlider');
+            const currentTimeEl = document.getElementById('currentTime');
+            const totalDurationEl = document.getElementById('totalDuration');
+            const volumeSlider = document.getElementById('volumeSlider');
+            const albumArt = document.getElementById('albumArt');
+
+            let isPlaying = false;
+
+            // Format Time utility (Convert seconds to MM:SS)
+            const formatTime = (secs) => {
+                const minutes = Math.floor(secs / 60);
+                const seconds = Math.floor(secs % 60);
+                return `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+            };
+
+            // Toggle Play & Pause
+            const togglePlay = () => {
+                if (isPlaying) {
+                    audio.pause();
+                    playBtn.innerHTML = '&#9654;'; // Play Sign
+                    albumArt.style.animation = 'none';
+                } else {
+                    audio.play().catch(err => console.log("Audio play dynamic delay trigger"));
+                    playBtn.innerHTML = '&#10074;&#10074;'; // Pause Sign
+                    albumArt.style.animation = 'spin 4s linear infinite';
+                }
+                isPlaying = !isPlaying;
+            };
+
+            playBtn.addEventListener('click', togglePlay);
+
+            // Update Metadata / Duration loaded
+            audio.addEventListener('loadedmetadata', () => {
+                progressSlider.max = Math.floor(audio.duration);
+                totalDurationEl.textContent = formatTime(audio.duration);
+            });
+
+            // Update Progress bar as song plays
+            audio.addEventListener('timeupdate', () => {
+                if (!progressSlider.classList.contains('seeking')) {
+                    progressSlider.value = Math.floor(audio.currentTime);
+                }
+                currentTimeEl.textContent = formatTime(audio.currentTime);
+            });
+
+            // Seek functionality (User changes progress bar slider)
+            progressSlider.addEventListener('input', () => {
+                progressSlider.classList.add('seeking');
+            });
+
+            progressSlider.addEventListener('change', () => {
+                audio.currentTime = progressSlider.value;
+                progressSlider.classList.remove('seeking');
+            });
+
+            // Volume Control
+            volumeSlider.addEventListener('input', () => {
+                audio.volume = volumeSlider.value;
+            });
+
+            // Add basic spinning rotation keyframe via JS inject safely
+            const styleSheet = document.styleSheets[0];
+            styleSheet.insertRule(`
+                @keyframes spin {
+                    from { transform: rotate(0deg); }
+                    to { transform: rotate(360deg); }
+                }
+            `, styleSheet.cssRules.length);
+        });
+    </script>
+</body>
+</html>
